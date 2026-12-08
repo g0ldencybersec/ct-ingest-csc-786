@@ -1,0 +1,330 @@
+{
+  "entries_per_day": 362165928.0,
+  "growth_source": {
+    "source": "Cloudflare Radar CT API (avgThroughput = 7-day average entries/hour)",
+    "api_base": "https://api.cloudflare.com/client/v4",
+    "pulled_at_utc": "2026-12-08T04:00:49+00:00",
+    "filter": {
+      "states": [
+        "QUALIFIED",
+        "USABLE"
+      ],
+      "max_validity_days": 200,
+      "rule": "endExclusive > pull time and startInclusive <= pull time + max validity"
+    },
+    "radar_logs_listed": 149,
+    "radar_list_offsets_skipped": [],
+    "active_logs": 39,
+    "missing_growth_rate": [],
+    "recovered_via_chrome_list": [],
+    "chrome_log_list": {
+      "version": "99.4",
+      "timestamp": "2026-12-07T13:36:36Z",
+      "active_logs": 39,
+      "active_in_chrome_not_in_radar": [],
+      "active_in_radar_not_matched_in_chrome": []
+    }
+  },
+  "logs": [
+    {
+      "log": "aquamarine2026h2",
+      "api": "STATIC",
+      "operator": "GoDaddy",
+      "per_hour": 36957.0
+    },
+    {
+      "log": "aquamarine2027h1",
+      "api": "STATIC",
+      "operator": "GoDaddy",
+      "per_hour": 277783.0
+    },
+    {
+      "log": "elephant2026h2",
+      "api": "RFC6962",
+      "operator": "Sectigo",
+      "per_hour": 62714.0
+    },
+    {
+      "log": "elephant2027h1",
+      "api": "RFC6962",
+      "operator": "Sectigo",
+      "per_hour": 789868.0
+    },
+    {
+      "log": "eszigno2026h2",
+      "api": "STATIC",
+      "operator": "Microsec",
+      "per_hour": 57805.0
+    },
+    {
+      "log": "eszigno2027h1",
+      "api": "STATIC",
+      "operator": "Microsec",
+      "per_hour": 497461.0
+    },
+    {
+      "log": "gouda2026h2",
+      "api": "STATIC",
+      "operator": "IPng Networks",
+      "per_hour": 50139.0
+    },
+    {
+      "log": "gouda2027h1",
+      "api": "STATIC",
+      "operator": "IPng Networks",
+      "per_hour": 489904.0
+    },
+    {
+      "log": "halloumi2026h2a",
+      "api": "STATIC",
+      "operator": "IPng Networks",
+      "per_hour": 59023.0
+    },
+    {
+      "log": "halloumi2027h1",
+      "api": "STATIC",
+      "operator": "IPng Networks",
+      "per_hour": 860098.0
+    },
+    {
+      "log": "hetu2027",
+      "api": "RFC6962",
+      "operator": "TrustAsia",
+      "per_hour": 626803.0
+    },
+    {
+      "log": "luoshu2027",
+      "api": "STATIC",
+      "operator": "TrustAsia",
+      "per_hour": 619867.0
+    },
+    {
+      "log": "monument2027h1",
+      "api": "STATIC",
+      "operator": "Sectigo",
+      "per_hour": 634888.0
+    },
+    {
+      "log": "nimbus2026",
+      "api": "RFC6962",
+      "operator": "Cloudflare",
+      "per_hour": 145861.0
+    },
+    {
+      "log": "nimbus2027",
+      "api": "RFC6962",
+      "operator": "Cloudflare",
+      "per_hour": 926273.0
+    },
+    {
+      "log": "parcelyard2026h2",
+      "api": "STATIC",
+      "operator": "Google",
+      "per_hour": 52342.0
+    },
+    {
+      "log": "parcelyard2027h1",
+      "api": "STATIC",
+      "operator": "Google",
+      "per_hour": 867085.0
+    },
+    {
+      "log": "plumbersarms2026h2",
+      "api": "STATIC",
+      "operator": "Google",
+      "per_hour": 52297.0
+    },
+    {
+      "log": "plumbersarms2027h1",
+      "api": "STATIC",
+      "operator": "Google",
+      "per_hour": 873312.0
+    },
+    {
+      "log": "selene2027h1",
+      "api": "STATIC",
+      "operator": "HARICA",
+      "per_hour": 618092.0
+    },
+    {
+      "log": "sphinx2026h2",
+      "api": "RFC6962",
+      "operator": "DigiCert",
+      "per_hour": 60134.0
+    },
+    {
+      "log": "sphinx2027h1",
+      "api": "RFC6962",
+      "operator": "DigiCert",
+      "per_hour": 749593.0
+    },
+    {
+      "log": "statue2027h1",
+      "api": "STATIC",
+      "operator": "Sectigo",
+      "per_hour": 634869.0
+    },
+    {
+      "log": "sycamore2026h2",
+      "api": "STATIC",
+      "operator": "Let's Encrypt",
+      "per_hour": 59416.0
+    },
+    {
+      "log": "sycamore2027h1",
+      "api": "STATIC",
+      "operator": "Let's Encrypt",
+      "per_hour": 796597.0
+    },
+    {
+      "log": "sycamore2027h2",
+      "api": "STATIC",
+      "operator": "Let's Encrypt",
+      "per_hour": 89787.0
+    },
+    {
+      "log": "tiger2026h2",
+      "api": "RFC6962",
+      "operator": "Sectigo",
+      "per_hour": 62972.0
+    },
+    {
+      "log": "tiger2027h1",
+      "api": "RFC6962",
+      "operator": "Sectigo",
+      "per_hour": 850287.0
+    },
+    {
+      "log": "trastevere2026h2",
+      "api": "STATIC",
+      "operator": "Geomys",
+      "per_hour": 47065.0
+    },
+    {
+      "log": "trastevere2027h1",
+      "api": "STATIC",
+      "operator": "Geomys",
+      "per_hour": 319981.0
+    },
+    {
+      "log": "trustasia2026a",
+      "api": "RFC6962",
+      "operator": "TrustAsia",
+      "per_hour": 87002.0
+    },
+    {
+      "log": "trustasia2026b",
+      "api": "RFC6962",
+      "operator": "TrustAsia",
+      "per_hour": 87063.0
+    },
+    {
+      "log": "tuscolo2026h2",
+      "api": "STATIC",
+      "operator": "Geomys",
+      "per_hour": 63342.0
+    },
+    {
+      "log": "tuscolo2027h1",
+      "api": "STATIC",
+      "operator": "Geomys",
+      "per_hour": 748028.0
+    },
+    {
+      "log": "willow2026h2",
+      "api": "STATIC",
+      "operator": "Let's Encrypt",
+      "per_hour": 58911.0
+    },
+    {
+      "log": "willow2027h1",
+      "api": "STATIC",
+      "operator": "Let's Encrypt",
+      "per_hour": 772865.0
+    },
+    {
+      "log": "willow2027h2",
+      "api": "STATIC",
+      "operator": "Let's Encrypt",
+      "per_hour": 101484.0
+    },
+    {
+      "log": "wyvern2026h2",
+      "api": "RFC6962",
+      "operator": "DigiCert",
+      "per_hour": 61606.0
+    },
+    {
+      "log": "wyvern2027h1",
+      "api": "RFC6962",
+      "operator": "DigiCert",
+      "per_hour": 840673.0
+    }
+  ],
+  "missing": [],
+  "budget": {
+    "cloud_vcpus": 2,
+    "home_cap_gb_month": 1200,
+    "home_median_use_gb_month": 491
+  },
+  "home_spare_gb_day": 23.633333333333333,
+  "results": {
+    "tiles": {
+      "bytes_per_entry": 863.1139711652484,
+      "bytes_per_entry_range": [
+        711.5449066162109,
+        966.5373687744141
+      ],
+      "gb_per_day": 312.5904723368274,
+      "gb_per_day_range": [
+        257.6973214183334,
+        350.0469031088639
+      ],
+      "tb_per_month": 9.377714170104822,
+      "avg_mbit_s": 28.943562253409947,
+      "client_cpu_s_per_million": 20.388683319091797,
+      "client_cpu_hours_per_day": 2.0511351152658337,
+      "avg_cores": 0.08546396313607639,
+      "share_of_cloud_vcpus": 0.042731981568038195,
+      "share_of_home_spare_cap": 13.226677249795237
+    },
+    "legacy-gzip": {
+      "bytes_per_entry": 1548.8939677647181,
+      "bytes_per_entry_range": [
+        1325.6038284301758,
+        1952.6397857666016
+      ],
+      "gb_per_day": 560.9566212091112,
+      "gb_per_day_range": [
+        480.0885406837674,
+        707.1796000618824
+      ],
+      "tb_per_month": 16.828698636273337,
+      "avg_mbit_s": 51.94042788973252,
+      "client_cpu_s_per_million": 63.309993743896484,
+      "client_cpu_hours_per_day": 6.3690896210923515,
+      "avg_cores": 0.26537873421218133,
+      "share_of_cloud_vcpus": 0.13268936710609067,
+      "share_of_home_spare_cap": 23.735823182331927
+    },
+    "legacy-identity": {
+      "bytes_per_entry": 5401.820046561105,
+      "bytes_per_entry_range": [
+        5265.833435058594,
+        5655.447296142578
+      ],
+      "gb_per_day": 1956.355170051806,
+      "gb_per_day_range": [
+        1907.1054527014232,
+        2048.210318262568
+      ],
+      "tb_per_month": 58.69065510155418,
+      "avg_mbit_s": 181.14399722701907,
+      "client_cpu_s_per_million": 49.62704849243164,
+      "client_cpu_hours_per_day": 4.9925627975451405,
+      "avg_cores": 0.20802344989771418,
+      "share_of_cloud_vcpus": 0.10401172494885709,
+      "share_of_home_spare_cap": 82.77948533364483
+    }
+  }
+}

@@ -3,15 +3,15 @@
 
 ## E0: encoding analysis (917,504 entries, 748,158 x509 / 169,346 precert)
 
-| Rep. | Representation | Total MB | Bytes/entry | vs. A' |
-|---|---|---:|---:|---:|
-| A | Legacy JSON, uncompressed | 4,956.2 | 5,402 | 3.488 |
-| A' | Legacy JSON, gzip as served by the log | 1,421.1 | 1,549 | 1.000 |
-| A6 | Legacy JSON, gzip -6 applied locally | 1,421.1 | 1,549 | 1.000 |
-| B | Legacy binary (no base64, no JSON) | 3,691.6 | 4,024 | 2.598 |
-| B6 | Legacy binary, gzip -6 per 1,000 entries | 967.6 | 1,055 | 0.681 |
-| C | Tiles decompressed + each issuer once | 1,376.2 | 1,500 | 0.968 |
-| C' | Tiles as served (gzip) + issuers as served | 792.9 | 864 | 0.558 |
+| Rep. | Representation | Total MB | Bytes/entry | vs. A' | Relative to tiles as served (C') |
+|---|---|---:|---:|---:|---:|
+| A | Legacy JSON, uncompressed | 4,956.2 | 5,402 | 3.488 | 6.25× |
+| A' | Legacy JSON, gzip as served by the log | 1,421.1 | 1,549 | 1.000 | 1.79× |
+| A6 | Legacy JSON, gzip -6 applied locally | 1,421.1 | 1,549 | 1.000 | 1.79× |
+| B | Legacy binary (no base64, no JSON) | 3,691.6 | 4,024 | 2.598 | 4.66× |
+| B6 | Legacy binary, gzip -6 per 1,000 entries | 967.6 | 1,055 | 0.681 | 1.22× |
+| C | Tiles decompressed + each issuer once | 1,376.2 | 1,500 | 0.968 | 1.74× |
+| C' | Tiles as served (gzip) + issuers as served | 792.9 | 864 | 0.558 | 1.00× |
 
 | Component | MB | Bytes/entry | Share of A |
 |---|---:|---:|---:|
@@ -35,6 +35,20 @@
 | chain_repetition_factor (legacy chain / tiles chain) | 36.19× |
 
 Response encodings actually received: legacy (gzip requested): {'gzip': 924}; tiles: {'gzip': 3584}; tile gzip layers: {'1': 3584}
+
+### E0 per block
+
+| Block | Entries | Precertificates | Legacy gzip / tiles (A'/C') | Legacy uncompressed / tiles (A/C') | Issuers |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 131,072 | 4.5% | 1.55× | 5.86× | 100 |
+| 1 | 131,072 | 1.1% | 1.37× | 5.64× | 67 |
+| 2 | 131,072 | 4.6% | 1.59× | 6.12× | 105 |
+| 3 | 131,072 | 3.9% | 1.54× | 5.86× | 138 |
+| 4 | 131,072 | 13.9% | 1.94× | 6.13× | 131 |
+| 5 | 131,072 | 23.7% | 2.09× | 6.67× | 139 |
+| 6 | 131,072 | 77.5% | 2.74× | 7.93× | 189 |
+
+Range of A'/C' across blocks: 1.37× to 2.74× (as tiles ÷ legacy-gzip: 0.37 to 0.73).
 
 ## C1: repeated trials on identical data
 
@@ -106,6 +120,39 @@ Ratio < 1 means the first arm costs less.
 | legacy-identity / legacy-gzip (diagnostic) | wan | warm | Client CPU (s) | 10 | 1.738 | 1.575–1.939 | 0.00195 |
 | legacy-identity / legacy-gzip (diagnostic) | wan | warm | Server CPU (s) | 10 | 0.551 | 0.517–0.575 | 0.00195 |
 
+### Network and throughput
+
+| Net | Arm | Median measured RTT (ms) | Median throughput on wire (Mbit/s) |
+|---|---|---:|---:|
+| lan | legacy-gzip | 0.79 | 134.1 |
+| lan | tiles | 0.75 | 212.1 |
+| lan | legacy-identity | 0.79 | 743.5 |
+| wan | legacy-gzip | 50.95 | 44.0 |
+| wan | tiles | 50.94 | 41.3 |
+| wan | legacy-identity | 50.90 | 45.7 |
+
+### Verified throughput (entries/s; cold and warm pooled)
+
+| Net | Arm | Median | Min | Max |
+|---|---|---:|---:|---:|
+| lan | legacy-gzip | 10,896 | 8,395 | 13,818 |
+| lan | tiles | 32,219 | 22,098 | 39,936 |
+| lan | legacy-identity | 17,349 | 13,659 | 20,544 |
+| wan | legacy-gzip | 3,700 | 2,945 | 4,343 |
+| wan | tiles | 5,732 | 5,508 | 6,586 |
+| wan | legacy-identity | 1,057 | 1,011 | 1,129 |
+
+### CPU seconds per million entries (median; cold and warm pooled)
+
+| Net | Arm | Client CPU s / 1M entries | Server CPU s / 1M entries |
+|---|---|---:|---:|
+| lan | legacy-gzip | 63.3 | 358.9 |
+| lan | tiles | 20.4 | 106.0 |
+| lan | legacy-identity | 49.6 | 207.2 |
+| wan | legacy-gzip | 93.7 | 353.7 |
+| wan | tiles | 40.0 | 107.2 |
+| wan | legacy-identity | 164.2 | 208.1 |
+
 ### Response encoding actually received
 
 | Arm | Accept-Encoding sent | Request kind | Content-Encoding received (count) |
@@ -116,4 +163,4 @@ Ratio < 1 means the first arm costs less.
 | tiles | gzip | tile | gzip: 20,480 |
 
 
-Figures: c1-wall_secs.png, c1-wire_mb.png, c1-client_cpu.png, c1-server_cpu.png, c1-summary.png
+Figures: c1-wall_secs.png, c1-wire_mb.png, c1-client_cpu.png, c1-server_cpu.png, c1-summary.png, c1-summary-column.png

@@ -175,13 +175,23 @@ python3 analysis/analyze.py --e0 runs/e0-*.json --c1 'runs/c1-*' --out runs/anal
 
 ### Where the report's tables and figures come from
 
+A4 used the first three rows; the final report uses the rest. Run `analyze.py` before `feasibility.py` (it reads `results.json`).
+
 | Report item | Produced by | Output |
 |---|---|---|
 | Figure 1 (architecture) | `dot -Tpng -Gdpi=220 docs/architecture.dot -o architecture.png` | hand-written diagram source |
 | Table 2 (E0) | `analysis/analyze.py --e0 runs/e0-20261121.json` | `runs/analysis/results.md`, "E0" |
 | Tables 3–4, Figure 2 (C1) | `analysis/analyze.py --c1 runs/c1-20261121-0520` | `results.md`, "C1"; `c1-summary.png` |
+| Final report Fig. 1 | `dot -Tpng -Gdpi=300 docs/architecture-column.dot -o docs/architecture-column.png` | column-width diagram |
+| Final report Fig. 2 (E0) | `analysis/analyze.py --e0 ...` | `runs/analysis/e0-bytes.png` |
+| Final report Fig. 3, Tables III–IV, VI (C1) | `analysis/analyze.py --c1 ...` | `c1-summary-column.png`, `results.md` |
+| Log growth input (O5) | `CLOUDFLARE_API_TOKEN=... scripts/radar-growth.py --loglist` | `runs/growth-<date>/radar-logs.tsv`, `radar-meta.json` |
+| Final report Table V, Fig. 4 (feasibility, O5) | `analysis/feasibility.py --growth runs/growth-<date> --e0 runs/e0-20261121.json --c1 runs/analysis/results.json --out runs/analysis` | `feasibility.md`, `feasibility.png` |
 
 Everything is computed from the committed run files; nothing is entered by hand.
+The log growth rates are Cloudflare Radar's 7-day averages (entries/hour per
+log); `radar-growth.py` needs a free Cloudflare API token with Radar read
+access and stores only per-log aggregate statistics, no log entries.
 
 `harness/tests/mocklog.py` serves a synthetic log through both APIs for
 testing the harness without a testbed.

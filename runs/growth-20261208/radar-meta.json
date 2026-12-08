@@ -1,0 +1,25 @@
+{
+  "source": "Cloudflare Radar CT API (avgThroughput = 7-day average entries/hour)",
+  "api_base": "https://api.cloudflare.com/client/v4",
+  "pulled_at_utc": "2026-12-08T04:00:49+00:00",
+  "filter": {
+    "states": [
+      "QUALIFIED",
+      "USABLE"
+    ],
+    "max_validity_days": 200,
+    "rule": "endExclusive > pull time and startInclusive <= pull time + max validity"
+  },
+  "radar_logs_listed": 149,
+  "radar_list_offsets_skipped": [],
+  "active_logs": 39,
+  "missing_growth_rate": [],
+  "recovered_via_chrome_list": [],
+  "chrome_log_list": {
+    "version": "99.4",
+    "timestamp": "2026-12-07T13:36:36Z",
+    "active_logs": 39,
+    "active_in_chrome_not_in_radar": [],
+    "active_in_radar_not_matched_in_chrome": []
+  }
+}

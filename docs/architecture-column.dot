@@ -1,0 +1,37 @@
+// Report Fig. 1, column-width layout (same content as architecture.dot).
+// Render: dot -Tpng -Gdpi=300 docs/architecture-column.dot -o docs/architecture-column.png
+digraph G {
+  rankdir=TB; nodesep=0.22; ranksep=0.26; newrank=true;
+  node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=9, fillcolor="#FFFFFF", color="#4A5568", penwidth=1.0, margin="0.08,0.04"];
+  edge [fontname="Liberation Sans", fontsize=8, color="#4A5568", arrowsize=0.6];
+
+  src   [label="Let's Encrypt Sycamore 2026h1\n(public Static CT log)", fillcolor="#F2F2F2"];
+  setup [label="ctt fetch (seed 786)\n→ replay → gonogo → pin", fillcolor="#F2F2F2"];
+  {rank=same; src; setup;}
+  src -> setup [label=" one-time"];
+
+  subgraph cluster_server {
+    label="Log server droplet (Docker)"; fontname="Liberation Sans"; fontsize=9; style="rounded"; color="#B0521A"; penwidth=1.2;
+    cl  [label="CompactLog 1ceab9f\nRFC 6962 + Static CT, one tree\n1,000,192 entries (pinned)", fillcolor="#FBEBDD"];
+    ctl [label="server-ctl.sh\ncold reset, index warm-up,\nCPU / memory snapshots"];
+    {rank=same; ctl; cl;}
+    ctl -> cl [style=dashed];
+  }
+  setup -> cl;
+
+  subgraph cluster_client {
+    label="Client droplet (2 vCPU / 4 GB)"; fontname="Liberation Sans"; fontsize=9; style="rounded"; color="#2F5FA8"; penwidth=1.2;
+    runner [label="run-c1.sh\nrandomized paired plan,\ncrash recovery"];
+    bench  [label="ctt bench / e0\nlegacy-gzip | legacy-identity\n| tiles"];
+    netem  [label="tc netem + ifb\nlan | wan (25 ms,\n50 Mbit/s each way)"];
+    core   [label="ctcore\ndecode both APIs,\nverify block root", fillcolor="#E3EAF5"];
+    out    [label="events + summaries\n→ analyze.py", fillcolor="#F2F2F2"];
+    {rank=same; runner; bench;}
+    {rank=same; netem; core;}
+    runner -> bench;
+    runner -> netem [style=dashed, arrowhead=none];
+    bench -> core; core -> out;
+  }
+  ctl -> runner [label=" SSH", style=dashed, dir=back];
+  cl -> bench [label=" HTTP (private network)", dir=both, color="#2F5FA8"];
+}

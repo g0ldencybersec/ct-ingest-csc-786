@@ -105,10 +105,10 @@ def e0_section(path):
         ("C'", "Tiles as served (gzip) + issuers as served", Cg),
     ]
     md = [f"## E0: encoding analysis ({n:,} entries, {t['x509']:,} x509 / {t['precert']:,} precert)\n",
-          "| Rep. | Representation | Total MB | Bytes/entry | vs. A' |",
-          "|---|---|---:|---:|---:|"]
+          "| Rep. | Representation | Total MB | Bytes/entry | vs. A' | Relative to tiles as served (C') |",
+          "|---|---|---:|---:|---:|---:|"]
     for k, name, v in rows:
-        md.append(f"| {k} | {name} | {v/1e6:,.1f} | {per(v):,.0f} | {v/Ag:.3f} |")
+        md.append(f"| {k} | {name} | {v/1e6:,.1f} | {per(v):,.0f} | {v/Ag:.3f} | {v/Cg:.2f}× |")
     chain_legacy = t["legacy_extra_chain_bytes"]
     chain_tiles = t["tile_fingerprint_bytes"] + t["issuer_der_bytes"]
     dec = [
@@ -139,7 +139,26 @@ def e0_section(path):
     enc = {"legacy (gzip requested)": t["legacy_gzip_content_encodings"],
            "tiles": t["tile_content_encodings"], "tile gzip layers": t["tile_gzip_layers"]}
     md += ["", "Response encodings actually received: " + "; ".join(f"{k}: {v}" for k, v in enc.items())]
-    return "\n".join(md), {"rows": {k: v for k, _, v in rows}, "factors": factors, "entries": n, "encodings": enc}
+    # Per block: how the operational gap varies with the precertificate share.
+    md += ["", "### E0 per block\n",
+           "| Block | Entries | Precertificates | Legacy gzip / tiles (A'/C') | Legacy uncompressed / tiles (A/C') | Issuers |",
+           "|---:|---:|---:|---:|---:|---:|"]
+    per_block = []
+    for b in d.get("blocks", []):
+        z = b["sizes"]
+        cg = z["tile_served_bytes"] + z["issuer_served_bytes"]
+        row = {"block": b["block"], "entries": z["entries"], "precert_share": z["precert"] / z["entries"],
+               "gzip_over_tiles": z["legacy_gzip_served_bytes"] / cg, "identity_over_tiles": z["legacy_json_bytes"] / cg,
+               "issuers": z["issuers"]}
+        per_block.append(row)
+        md.append(f"| {row['block']} | {row['entries']:,} | {row['precert_share']:.1%} | {row['gzip_over_tiles']:.2f}× | "
+                  f"{row['identity_over_tiles']:.2f}× | {row['issuers']} |")
+    if per_block:
+        lo = min(r["gzip_over_tiles"] for r in per_block); hi = max(r["gzip_over_tiles"] for r in per_block)
+        md.append(f"\nRange of A'/C' across blocks: {lo:.2f}× to {hi:.2f}× "
+                  f"(as tiles ÷ legacy-gzip: {1/hi:.2f} to {1/lo:.2f}).")
+    return "\n".join(md), {"rows": {k: v for k, _, v in rows}, "factors": factors, "entries": n,
+                           "encodings": enc, "per_block": per_block}
 
 # ---------------------------------------------------------------- C1
 
@@ -255,6 +274,45 @@ def c1_section(dirs):
                     paired[f"{a}/{b}|{net}|{cache}|{mk}"] = {"n": n, "median": med, "ci": [lo, hi], "p": p}
                     md.append(f"| {label} | {net} | {cache} | {mname} | {len(rs)} | {med:.3f} | {lo:.3f}–{hi:.3f} | {p:.3g} |")
 
+    # Network check (measured RTT) and throughput on the wire.
+    md += ["", "### Network and throughput\n",
+           "| Net | Arm | Median measured RTT (ms) | Median throughput on wire (Mbit/s) |", "|---|---|---:|---:|"]
+    netinfo = {}
+    for net in sorted({s["meta"]["net"] for s in good}):
+        for arm in ["legacy-gzip", "tiles", "legacy-identity"]:
+            ss = [s for s in good if s["meta"]["net"] == net and s["arm"] == arm]
+            if not ss:
+                continue
+            rtt = [s["rtt_ms_measured"] for s in ss if s.get("rtt_ms_measured") is not None]
+            mbit = [s["wire_bytes"] * 8 / s["wall_secs"] / 1e6 for s in ss]
+            netinfo[f"{net}|{arm}"] = {"rtt_ms": q(rtt, .5) if rtt else None, "mbit_s": q(mbit, .5)}
+            md.append(f"| {net} | {arm} | {q(rtt,.5):.2f} | {q(mbit,.5):.1f} |" if rtt else f"| {net} | {arm} | – | {q(mbit,.5):.1f} |")
+
+    # Verified throughput (entries per second), both cache states pooled per network.
+    md += ["", "### Verified throughput (entries/s; cold and warm pooled)\n",
+           "| Net | Arm | Median | Min | Max |", "|---|---|---:|---:|---:|"]
+    thr = {}
+    for net in sorted({s["meta"]["net"] for s in good}):
+        for arm in ["legacy-gzip", "tiles", "legacy-identity"]:
+            xs = [s["entries_per_sec"] for s in good if s["meta"]["net"] == net and s["arm"] == arm]
+            if xs:
+                thr[f"{net}|{arm}"] = {"median": q(xs, .5), "min": min(xs), "max": max(xs)}
+                md.append(f"| {net} | {arm} | {q(xs,.5):,.0f} | {min(xs):,.0f} | {max(xs):,.0f} |")
+
+    # CPU per million entries (both cache states pooled per network).
+    md += ["", "### CPU seconds per million entries (median; cold and warm pooled)\n",
+           "| Net | Arm | Client CPU s / 1M entries | Server CPU s / 1M entries |", "|---|---|---:|---:|"]
+    per_m = {}
+    for net in sorted({s["meta"]["net"] for s in good}):
+        for arm in ["legacy-gzip", "tiles", "legacy-identity"]:
+            ss = [s for s in good if s["meta"]["net"] == net and s["arm"] == arm]
+            if not ss:
+                continue
+            c = [(s["client"]["cpu_user_secs"] + s["client"]["cpu_sys_secs"]) / s["entries"] * 1e6 for s in ss]
+            sv = [s["server"]["cpu_secs"] / s["entries"] * 1e6 for s in ss if (s.get("server") or {}).get("cpu_secs") is not None]
+            per_m[f"{net}|{arm}"] = {"client": q(c, .5), "server": q(sv, .5) if sv else None}
+            md.append(f"| {net} | {arm} | {q(c,.5):.1f} | " + (f"{q(sv,.5):.1f} |" if sv else "– |"))
+
     # Encodings actually received, per arm and request kind.
     enc = defaultdict(lambda: defaultdict(int))
     for s in good:
@@ -283,6 +341,7 @@ def c1_section(dirs):
             md.append(f"| {arm} | {ph} | {'yes' if oom else 'no/unknown'} | {n} |")
 
     return "\n".join(md), {"descriptive": desc, "paired": paired, "excluded": dict(excluded), "crashes": crashes,
+                           "network": netinfo, "cpu_per_million": per_m, "throughput": thr,
                            "encodings": {"|".join(k): dict(v) for k, v in enc.items()}}, cells, units
 
 
@@ -322,9 +381,53 @@ def figures(cells, units, out):
     return files
 
 
-def summary_figure(cells, out):
-    """Report Figure 2: wall time, client CPU and server CPU, one box per arm
-    per condition (each box = the 10 trials of that cell)."""
+def e0_figure(e0_path, out):
+    """Report figure: E0 bytes per entry for each representation."""
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return None
+    t = json.load(open(e0_path))["total"]
+    n = t["entries"]
+    rows = [  # (label, bytes/entry, api, compressed)
+        ("A  RFC 6962 JSON", t["legacy_json_bytes"] / n, "legacy", False),
+        ("B  RFC 6962 binary", t["legacy_raw_bytes"] / n, "legacy", False),
+        ("C  Tiles + issuers", (t["tile_decoded_bytes"] + t["issuer_der_bytes"]) / n, "tiles", False),
+        ("A′ RFC 6962 JSON, gzip", t["legacy_gzip_served_bytes"] / n, "legacy", True),
+        ("B′ RFC 6962 binary, gzip", t["legacy_binary_gzip6_bytes"] / n, "legacy", True),
+        ("C′ Tiles + issuers, gzip", (t["tile_served_bytes"] + t["issuer_served_bytes"]) / n, "tiles", True),
+    ]
+    plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "Liberation Serif", "DejaVu Serif"], "font.size": 8})
+    col = {"legacy": "#2F5FA8", "tiles": "#E07A2E"}
+    fig, ax = plt.subplots(figsize=(3.4, 2.1))
+    y = list(range(len(rows)))[::-1]
+    for yi, (lab, v, api, comp) in zip(y, rows):
+        ax.barh(yi, v, height=0.62, color=col[api], hatch=None if comp else "////",
+                edgecolor="white", linewidth=0.8)
+        ax.text(v + 60, yi, f"{v:,.0f}", va="center", fontsize=7.5)
+    ax.set_yticks(y)
+    ax.set_yticklabels([r[0] for r in rows])
+    ax.set_xlabel("Bytes per entry")
+    ax.set_xlim(0, 6200)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis="x", lw=0.4, color="#DDDDDD")
+    ax.set_axisbelow(True)
+    ax.axhline(2.5, color="#888888", lw=0.6, ls=":")
+    ax.text(6150, 2.62, "uncompressed (hatched)", ha="right", va="bottom", fontsize=7, color="#555555")
+    ax.text(6150, 2.38, "compressed (gzip)", ha="right", va="top", fontsize=7, color="#555555")
+    fig.tight_layout()
+    p = os.path.join(out, "e0-bytes.png")
+    fig.savefig(p, dpi=300)
+    plt.close(fig)
+    return p
+
+
+def summary_figure(cells, out, column=False):
+    """Report figure: wall time, client CPU and server CPU, one box per arm
+    per condition (each box = the 10 trials of that cell). column=True stacks
+    the panels for a two-column paper (c1-summary-column.png)."""
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -338,7 +441,11 @@ def summary_figure(cells, out):
     mets = [("Wall time (s)", lambda t: t["wall_secs"]),
             ("Client CPU (s)", lambda t: t["client"]["cpu_user_secs"] + t["client"]["cpu_sys_secs"]),
             ("Server CPU (s)", lambda t: (t.get("server") or {}).get("cpu_secs"))]
-    fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.5))
+    if column:
+        plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "Liberation Serif", "DejaVu Serif"], "font.size": 8})
+        fig, axs = plt.subplots(3, 1, figsize=(3.4, 4.6), sharex=True)
+    else:
+        fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.5))
     w = 0.26
     for ax, (name, f) in zip(axs, mets):
         for i, a in enumerate(arms):
@@ -349,18 +456,31 @@ def summary_figure(cells, out):
                             whiskerprops={"lw": 0.8}, capprops={"lw": 0.8}, boxprops={"lw": 0.6})
             for b in bp["boxes"]:
                 b.set_facecolor(col[a])
+                if column:
+                    b.set_edgecolor(col[a])
+            if column:
+                for m in bp["medians"]:
+                    m.set_color("#14213D"); m.set_linewidth(0.7)
+                for k in ("whiskers", "caps"):
+                    for l in bp[k]:
+                        l.set_color(col[a]); l.set_linewidth(1.0)
+                for fl in bp["fliers"]:
+                    fl.set_markeredgecolor(col[a])
         ax.set_xticks(range(len(conds)))
         ax.set_xticklabels([f"{n.upper()}\n{c}" for n, c in conds])
-        ax.set_title(name, fontsize=9)
+        if column:
+            ax.set_ylabel(name, fontsize=8)
+        else:
+            ax.set_title(name, fontsize=9)
         ax.set_ylim(bottom=0)
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(axis="y", lw=0.4, color="#DDDDDD")
         ax.set_axisbelow(True)
     h = [plt.Rectangle((0, 0), 1, 1, fc=col[a]) for a in arms]
-    fig.legend(h, arms, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.02))
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
-    p = os.path.join(out, "c1-summary.png")
-    fig.savefig(p, dpi=250)
+    fig.legend(h, arms, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.0 if column else 1.02))
+    fig.tight_layout(rect=(0, 0, 1, 0.96 if column else 0.93))
+    p = os.path.join(out, "c1-summary-column.png" if column else "c1-summary.png")
+    fig.savefig(p, dpi=300 if column else 250)
     plt.close(fig)
     return p
 
@@ -376,6 +496,7 @@ def main():
     if a.e0:
         t, j = e0_section(a.e0)
         md.append(t); js["e0"] = j
+        e0_figure(a.e0, a.out)
     dirs = sorted({d for g in a.c1 for d in glob.glob(g) if os.path.isdir(d)})
     if dirs:
         t, j, cells, units = c1_section(dirs)
@@ -384,6 +505,9 @@ def main():
         sf = summary_figure(cells, a.out)
         if sf:
             figs.append(sf)
+        sfc = summary_figure(cells, a.out, column=True)
+        if sfc:
+            figs.append(sfc)
         if figs:
             md.append("\nFigures: " + ", ".join(os.path.basename(f) for f in figs))
     open(os.path.join(a.out, "results.md"), "w").write("\n\n".join(md) + "\n")

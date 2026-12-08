@@ -31,7 +31,65 @@
       "tile gzip layers": {
         "1": 3584
       }
-    }
+    },
+    "per_block": [
+      {
+        "block": 0,
+        "entries": 131072,
+        "precert_share": 0.0452117919921875,
+        "gzip_over_tiles": 1.5528673605775574,
+        "identity_over_tiles": 5.862041305734218,
+        "issuers": 100
+      },
+      {
+        "block": 1,
+        "entries": 131072,
+        "precert_share": 0.01134490966796875,
+        "gzip_over_tiles": 1.370708766051446,
+        "identity_over_tiles": 5.63829159555628,
+        "issuers": 67
+      },
+      {
+        "block": 2,
+        "entries": 131072,
+        "precert_share": 0.04578399658203125,
+        "gzip_over_tiles": 1.591207240374719,
+        "identity_over_tiles": 6.1210432225484075,
+        "issuers": 105
+      },
+      {
+        "block": 3,
+        "entries": 131072,
+        "precert_share": 0.03875732421875,
+        "gzip_over_tiles": 1.542053702422242,
+        "identity_over_tiles": 5.857008225476756,
+        "issuers": 138
+      },
+      {
+        "block": 4,
+        "entries": 131072,
+        "precert_share": 0.13912200927734375,
+        "gzip_over_tiles": 1.938254735230005,
+        "identity_over_tiles": 6.131838531788699,
+        "issuers": 131
+      },
+      {
+        "block": 5,
+        "entries": 131072,
+        "precert_share": 0.23673248291015625,
+        "gzip_over_tiles": 2.088415232244743,
+        "identity_over_tiles": 6.669161820601537,
+        "issuers": 139
+      },
+      {
+        "block": 6,
+        "entries": 131072,
+        "precert_share": 0.775054931640625,
+        "gzip_over_tiles": 2.738252992712725,
+        "identity_over_tiles": 7.930825540211822,
+        "issuers": 189
+      }
+    ]
   },
   "c1": {
     "descriptive": {
@@ -808,6 +866,90 @@
     },
     "excluded": {},
     "crashes": [],
+    "network": {
+      "lan|legacy-gzip": {
+        "rtt_ms": 0.785,
+        "mbit_s": 134.0526888848857
+      },
+      "lan|tiles": {
+        "rtt_ms": 0.7505,
+        "mbit_s": 212.13597364689272
+      },
+      "lan|legacy-identity": {
+        "rtt_ms": 0.791,
+        "mbit_s": 743.538356899622
+      },
+      "wan|legacy-gzip": {
+        "rtt_ms": 50.9455,
+        "mbit_s": 43.99208253977437
+      },
+      "wan|tiles": {
+        "rtt_ms": 50.94,
+        "mbit_s": 41.25741368226335
+      },
+      "wan|legacy-identity": {
+        "rtt_ms": 50.9025,
+        "mbit_s": 45.712730918823894
+      }
+    },
+    "cpu_per_million": {
+      "lan|legacy-gzip": {
+        "client": 63.309993743896484,
+        "server": 358.944278717041
+      },
+      "lan|tiles": {
+        "client": 20.388683319091797,
+        "server": 106.03565979003906
+      },
+      "lan|legacy-identity": {
+        "client": 49.62704849243164,
+        "server": 207.18932723999023
+      },
+      "wan|legacy-gzip": {
+        "client": 93.72558975219727,
+        "server": 353.72508239746094
+      },
+      "wan|tiles": {
+        "client": 39.96324920654297,
+        "server": 107.2387809753418
+      },
+      "wan|legacy-identity": {
+        "client": 164.1838607788086,
+        "server": 208.14730072021484
+      }
+    },
+    "throughput": {
+      "lan|legacy-gzip": {
+        "median": 10895.543129849288,
+        "min": 8395.103641729847,
+        "max": 13817.855497391914
+      },
+      "lan|tiles": {
+        "median": 32218.88146605409,
+        "min": 22097.567654546154,
+        "max": 39936.335560379506
+      },
+      "lan|legacy-identity": {
+        "median": 17348.981073221592,
+        "min": 13658.809263790596,
+        "max": 20543.58273201862
+      },
+      "wan|legacy-gzip": {
+        "median": 3700.007571210529,
+        "min": 2944.7309251270176,
+        "max": 4343.10853885224
+      },
+      "wan|tiles": {
+        "median": 5731.953684781741,
+        "min": 5507.7791027719195,
+        "max": 6586.493924802917
+      },
+      "wan|legacy-identity": {
+        "median": 1057.301527414124,
+        "min": 1011.193584008408,
+        "max": 1128.8834160555652
+      }
+    },
     "encodings": {
       "legacy-gzip|gzip|get-entries": {
         "gzip": 5280
